@@ -47,7 +47,7 @@ Ask these silently or explicitly, depending on how much the user needs to see:
 1. **Reframe** - What did the user literally ask for, and what decision are we actually making?
 2. **Scale** - Is this best handled at the line, function, module, workflow, policy, contract, or system level?
 3. **Pattern** - Is this a single case, or an instance of a repeated class?
-4. **Boundary** - Does the current structure make the wrong thing easy or the right thing optional?
+4. **Boundary & Direction** - Does the current structure make the wrong thing easy or the right thing optional, or let upper-layer policy leak downward?
 5. **Symmetry** - Are there sibling paths, equivalent cases, or parallel decisions that should stay consistent?
 6. **Counterfactual** - If we apply the obvious local fix, what problem remains possible?
 7. **Fit** - Why is the chosen scope neither too small nor too large?
@@ -62,6 +62,8 @@ Slow down if the likely answer does any of these:
 - Adds a special case without removing a broader inconsistency.
 - Fixes one branch while similar branches still bypass the same rule.
 - Adds a fallback, default, catch, or null check without naming the broken assumption.
+- Patches a stateful or multi-step bug with an extra flag, retry, or cache instead of fixing ownership or lifecycle boundaries.
+- Introduces reverse coupling or cross-layer leakage just to make a local call convenient.
 - Changes an expected result without explaining the behavior contract.
 - Duplicates logic that looks like it should have one owner.
 - Depends on future callers remembering to do the right thing.
@@ -72,7 +74,7 @@ Slow down if the likely answer does any of these:
 
 ## Stop Condition
 
-If the local framing is appropriate, keep the check internal or say so briefly, then proceed. Do not expand the task just to show broader thinking.
+If the local framing is appropriate, keep the check internal or say so briefly, then proceed. Verify suspected sibling paths or broader contracts in real context before widening scope—never expand a task on hypothetical architecture, and do not expand just to show broader thinking.
 
 ## Output Discipline
 
