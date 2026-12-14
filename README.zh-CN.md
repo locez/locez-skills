@@ -22,6 +22,7 @@
 | `$gentoo-maintenance` | `gentoo-maintenance/` | 处理 Portage 冲突、`@world` 升级、`/etc/portage` 清理、binpkg 取舍，或判断 Gentoo 本地规则应该放在哪里。 | 先判断主机角色和任务类型，区分本地偏好与生成规则，把候选 Portage 改动暂存到 `/tmp`，并在任何非 `/tmp` 写入前停下来给用户审。 |
 | `$locez-overlay-bump-workflow` | `locez-overlay-bump-workflow/` | 维护 `/home/locez/locez-overlay` 里的包，尤其是 bump、删除、或对齐 nvchecker 跟踪状态。 | 区分 release-managed、live-only、removed 包；让 nvchecker 自动化与包状态一致；对有意义的 ebuild 改动要求本地验证。 |
 | `$project-continuity` | `project-continuity/` | 不可用；仅作为历史归档保留。 | 不要用于实际工作。见[中文决策说明](docs/specs/2026-05-29-project-continuity-unavailable.zh-CN.md)。 |
+| `$prompt-expand` | `prompt-expand/` | 把简短、口语化的意图、粗略想法、bug 报告或任务草稿编译成高信号可执行 prompt，或作为只读 lead/controller 框定范围并审查产出时。 | 在代码库、文档或零上下文任务中执行有界只读侦察；按需选择直接执行、先计划后执行或只读控制回路强度；输出带实证锚点和针对性约束的可复制 prompt。 |
 | `$repo-visual-analysis` | `repo-visual-analysis/` | 理解一个仓库、生成架构/流程图、产出可打开的可视化报告，或寻找有证据支撑的改进机会。 | 产出 quick scan、focused map、Mermaid 或 HTML 可视化报告、claim/evidence 追踪和基于仓库证据的机会列表，同时避免把弱证据写成确定结论。 |
 | `$workflow-skill-architect` | `workflow-skill-architect/` | 创建或重构复杂 workflow skill，尤其是主 `SKILL.md` 过载、子 agent 角色不清、反复向用户确认、缺少中间产物或验证弱的时候。 | 把长 prompt 改成结构化 workflow skill：入口编排、references、artifact 协议、可选 agent 合同、并发边界和验证门都分清楚。 |
 | `$locez-lens` | `lens/` | bug、review、写作、架构、产品、研究或代码改动中，用户给出的可见问题可能太窄时。 | 在行动前做轻量 scope 校准，判断当前请求是一个实例、症状、边界失败、重复模式，还是 framing 本身有问题。 |
@@ -32,6 +33,7 @@
 - Gentoo 系统维护：从 `$gentoo-maintenance` 开始。
 - `locez-overlay` 包 bump 或 nvchecker 工作：从 `$locez-overlay-bump-workflow` 开始。
 - `$project-continuity` 已不可用；不要再用它维护跨 session 的 durable project state。
+- 把粗略意图编译成基于真实上下文的可执行 prompt，或运行只读控制/审查回路：从 `$prompt-expand` 开始。
 - 代码仓库理解、可视化图、架构报告：从 `$repo-visual-analysis` 开始。
 - 设计或修复另一个 skill：从 `$workflow-skill-architect` 开始。
 - 修复、评审、决策或写作的边界可能太窄：从 `$locez-lens` 开始。
@@ -44,6 +46,7 @@ $gentoo-ebuild 检查 app-misc/example-1.2.3.ebuild 的 pkgcheck 和 eclass 问�
 $gentoo-maintenance 分析这次 @world slot conflict
 $gentoo-maintenance 帮我整理 package.accept_keywords
 $locez-overlay-bump-workflow 帮我 bump app-misc/example
+$prompt-expand 把这个粗略的 bug 描述编译成给另一个 session 执行的 prompt
 $repo-visual-analysis 给这个仓库生成一份 visual report
 $workflow-skill-architect 把这个数据清洗 prompt 改成 workflow skill
 $locez-lens 看看这个修复是不是框太窄了
@@ -67,6 +70,7 @@ mkdir -p ~/.claude/skills
 ln -s ~/locez-skills/gentoo-ebuild ~/.claude/skills/gentoo-ebuild
 ln -s ~/locez-skills/gentoo-maintenance ~/.claude/skills/gentoo-maintenance
 ln -s ~/locez-skills/locez-overlay-bump-workflow ~/.claude/skills/locez-overlay-bump-workflow
+ln -s ~/locez-skills/prompt-expand ~/.claude/skills/prompt-expand
 ln -s ~/locez-skills/repo-visual-analysis ~/.claude/skills/repo-visual-analysis
 ln -s ~/locez-skills/workflow-skill-architect ~/.claude/skills/workflow-skill-architect
 ```
@@ -78,6 +82,7 @@ mkdir -p ~/.agents/skills
 ln -s ~/locez-skills/gentoo-ebuild ~/.agents/skills/gentoo-ebuild
 ln -s ~/locez-skills/gentoo-maintenance ~/.agents/skills/gentoo-maintenance
 ln -s ~/locez-skills/locez-overlay-bump-workflow ~/.agents/skills/locez-overlay-bump-workflow
+ln -s ~/locez-skills/prompt-expand ~/.agents/skills/prompt-expand
 ln -s ~/locez-skills/repo-visual-analysis ~/.agents/skills/repo-visual-analysis
 ln -s ~/locez-skills/workflow-skill-architect ~/.agents/skills/workflow-skill-architect
 ```
@@ -96,6 +101,7 @@ mkdir -p ~/.config/opencode/skills
 ln -s ~/locez-skills/gentoo-ebuild ~/.config/opencode/skills/gentoo-ebuild
 ln -s ~/locez-skills/gentoo-maintenance ~/.config/opencode/skills/gentoo-maintenance
 ln -s ~/locez-skills/locez-overlay-bump-workflow ~/.config/opencode/skills/locez-overlay-bump-workflow
+ln -s ~/locez-skills/prompt-expand ~/.config/opencode/skills/prompt-expand
 ln -s ~/locez-skills/repo-visual-analysis ~/.config/opencode/skills/repo-visual-analysis
 ln -s ~/locez-skills/workflow-skill-architect ~/.config/opencode/skills/workflow-skill-architect
 ln -s ~/locez-skills/lens ~/.config/opencode/skills/locez-lens
@@ -108,6 +114,7 @@ mkdir -p ~/.hermes/skills
 ln -s ~/locez-skills/gentoo-ebuild ~/.hermes/skills/gentoo-ebuild
 ln -s ~/locez-skills/gentoo-maintenance ~/.hermes/skills/gentoo-maintenance
 ln -s ~/locez-skills/locez-overlay-bump-workflow ~/.hermes/skills/locez-overlay-bump-workflow
+ln -s ~/locez-skills/prompt-expand ~/.hermes/skills/prompt-expand
 ln -s ~/locez-skills/repo-visual-analysis ~/.hermes/skills/repo-visual-analysis
 ln -s ~/locez-skills/workflow-skill-architect ~/.hermes/skills/workflow-skill-architect
 ln -s ~/locez-skills/lens ~/.hermes/skills/locez-lens

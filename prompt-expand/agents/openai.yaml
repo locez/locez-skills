@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prompt Expand"
+  short_description: "Compile brief intent into context-grounded executable prompts"
+  default_prompt: "Use $prompt-expand to inspect relevant context read-only and compile my rough request into a sharp, executable prompt."
