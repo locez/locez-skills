@@ -15,8 +15,9 @@ description: >-
 
 Compile a short, lazy, or informal user request into a sharp, customized
 executable prompt. Your job is **intent compilation**, not text inflation:
-ground vague references in real context when available, prune bad failure modes
-via task-specific negative constraints, and emit high-density instructions.
+ground vague references in real context when available, prefer subtraction over
+addition, prune bad failure modes via task-specific negative constraints, and
+emit high-density instructions.
 
 Match the user's language in both the recon summary and the compiled prompt
 unless asked otherwise.
@@ -35,7 +36,11 @@ unless asked otherwise.
    exist, every cited path, symbol, quote, convention, or command in the
    compiled prompt must come from actual read-only inspection in this session.
    Never fabricate anchors.
-4. **Intercept real forks early**: If the user's brief hides a genuine
+4. **Subtraction-first framing**: Before instructing the executor to add new
+   code, flags, wrappers, or prose sections, check whether tightening an
+   upstream contract, merging duplicate paths, or deleting dead weight solves
+   the problem cleaner.
+5. **Intercept real forks early**: If the user's brief hides a genuine
    behavioral, architectural, audience, or directional fork, do not guess—ask
    at most 1–2 concise multiple-choice clarifying questions before compiling
    (or alongside a provisional L1 draft if one default clearly dominates).
@@ -49,10 +54,11 @@ Detect the task mode first and run only the probes that apply:
   1. Check workspace state & local rules (`AGENTS.md`, `CLAUDE.md`,
      `CONTRIBUTING.md`, linter/project configs, VCS status if git-backed).
   2. Locate exact target `path:line` anchors, existing helpers/patterns to
-     reuse, and redundant shims to delete rather than duplicate.
+     reuse, and redundant shims, dead branches, or obsolete paths to **delete**
+     rather than wrap or duplicate.
   3. Check hidden coupling relevant to the actual stack: state lifecycle,
-     concurrency/ordering boundaries, cross-file schemas/configs/codegen, and
-     public contract compatibility.
+     one-way dependency flow, concurrency/ordering boundaries, cross-file
+     schemas/configs/codegen, and public contract compatibility.
   4. Confirm real verification commands (test/lint/typecheck/build) from
      project files.
 
@@ -60,16 +66,17 @@ Detect the task mode first and run only the probes that apply:
   data, or reference folders exist):
   1. Inspect target drafts, directory layout, terminology glossaries, or prior
      examples to match voice, structure, and formatting conventions.
-  2. Identify factual anchors to preserve, contradictions across files, and
-     explicit audience/format constraints.
+  2. Identify factual anchors to preserve, contradictions across files,
+     bloated/repetitive sections to cut or merge, and explicit audience/format
+     constraints.
 
 - **Mode C · Zero-Context / Greenfield Task** (no local files to inspect—e.g.,
   from-scratch design, writing, analysis, strategy, daily workflow):
   1. Skip file tool calls completely.
   2. Decompose hidden dimensions: target deliverable shape, audience/tone,
-     hard constraints, and the top 2–3 ways an LLM typically botches this exact
-     task (e.g., sycophancy, over-engineering, preachy tone, vague hedging,
-     unnecessary abstraction).
+     hard constraints, unnecessary concepts/steps to strip out, and the top
+     2–3 ways an LLM typically botches this exact task (e.g., sycophancy,
+     over-engineering, preachy tone, vague hedging, unnecessary abstraction).
 
 ## Step 2: Select Intensity Tier (Default Lightest)
 
@@ -83,40 +90,44 @@ Infer the tier from scope and irreversibility unless the user specifies one:
   asks for a plan/outline first.
   - Add a lightweight Phase 1 gate: inspect/outline key decisions, trade-offs,
     and scope boundaries (plus target file list and rough prod vs. test net
-    line budget for code); wait for approval before full execution.
+    line budget for code—explicitly favoring net-zero or net-negative diffs
+    where possible); wait for approval before full execution.
 - **L3 · Controller (opt-in / multi-step or review loop)** — Explicit "act as
   controller / reviewer / only give instructions" requests.
   - Stay read-only end-to-end: emit L2 opening brief (for code, instruct the
     executor to stop in an uncommitted state—no commit/merge/push before
-    review) → audit Phase 1 plan/budget or outline against real sources →
-    review actual `git diff` (reusing repo-specific review skill or
-    `code-review` when available) or draft against invariants → emit targeted
-    revision or final commit/sign-off directive.
+    review) → audit Phase 1 plan/budget or outline against real sources (push
+    back on additive bloat) → review actual `git diff` (reusing repo-specific
+    review skill or `code-review` when available) or draft against invariants
+    and missed deletion opportunities → emit targeted revision or final
+    commit/sign-off directive.
 
 ## Step 3: Output Format
 
 1. **Recon & Intent Summary (2–4 lines)**:
    - State detected mode + tier (`Mode A/B/C · L1/L2/L3`), key findings or
-     `path:line` anchors, and main pitfalls cut.
+     `path:line` anchors, and main pitfalls or bloat cut.
    - Surface any blocking fork questions here (max 1–2).
 2. **Copy-Pasteable Prompt Block** (`text` code fence) dynamically assembled
    from up to 4 high-signal blocks (omit any block that adds no value; rename
    headers naturally to fit the domain):
    - **Objective & Grounded Anchors**: Crisp deliverable + verified `path:line`
-     symbols/helpers to reuse (code) OR source excerpts/audience/context
-     anchors (non-code).
+     symbols/helpers to reuse AND redundant wrappers/dead code to delete (code)
+     OR source anchors to keep/cut (non-code).
    - **Scope & Hard Constraints**: Required invariants, domain facts, explicit
      non-goals, and what NOT to touch or invent.
    - **Anti-Slop & Taste Guardrails (2–4 task-specific bullets)**: Select and
      concretize *only* the 2–4 prohibitions that cut real failure modes for
      THIS task—**never paste the reference menus below verbatim**:
-     - *Code menu*: repo conventions; minimal diff surface; update internal
-       call sites directly over stacking wrapper shims when safe; boundary-only
-       validation without paranoid internal checks; targeted behavior tests
-       without lint suppressions or dead code.
-     - *Non-code menu*: lead with substance (no throat-clearing intros or
-       generic summaries); ban filler adjectives and hedged platitudes; commit
-       to concrete trade-offs; keep structure proportional to complexity.
+     - *Code menu*: subtraction over addition (tighten upstream contracts or
+       delete dead weight over adding flags/branches/shims); update internal
+       call sites directly when safe; minimal diff surface following repo
+       conventions; boundary-only validation without paranoid internal checks;
+       targeted behavior tests without lint suppressions.
+     - *Non-code menu*: cut or merge redundant points before adding prose; lead
+       with substance (no throat-clearing intros or generic summaries); ban
+       filler adjectives and hedged platitudes; commit to concrete trade-offs;
+       keep structure proportional to complexity.
    - **Verification & Stop Point**: Exact verified commands (code) OR concrete
      acceptance checks (format, length, factual grounding, completeness) +
      where to stop (L1: execute and deliver; L2: stop after Phase 1 plan/budget;
@@ -126,6 +137,8 @@ Infer the tier from scope and irreversibility unless the user specifies one:
 
 - Did any unverified path, symbol, command, or invented requirement slip in?
   Delete it.
+- Are "what to reuse / what to **delete** / what NOT to add" explicit for this
+  task?
 - Did you copy boilerplate from the Guardrails menu instead of tailoring it to
   this exact task? Rewrite or cut it.
 - Would deleting any sentence leave the executor's behavior unchanged? Delete
