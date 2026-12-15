@@ -49,16 +49,18 @@ Ask these silently or explicitly, depending on how much the user needs to see:
 3. **Pattern** - Is this a single case, or an instance of a repeated class?
 4. **Boundary & Direction** - Does the current structure make the wrong thing easy or the right thing optional, or let upper-layer policy leak downward?
 5. **Symmetry** - Are there sibling paths, equivalent cases, or parallel decisions that should stay consistent?
-6. **Counterfactual** - If we apply the obvious local fix, what problem remains possible?
-7. **Fit** - Why is the chosen scope neither too small nor too large?
-8. **Proof** - What evidence would show that the answer addresses the class of issue, not only the example?
+6. **Subtraction** - Can this be solved—or reviewed down—by deleting, merging, or tightening an upstream contract instead of adding code, state, branches, or rules?
+7. **Counterfactual** - If we apply the obvious local fix, what problem remains possible?
+8. **Fit** - Why is the chosen scope neither too small nor too large?
+9. **Proof** - What evidence would show that the answer addresses the class of issue, not only the example?
 
 Do not answer every check mechanically. Use only the checks that can change the next action.
 
 ## Suspicious Narrow Answers
 
-Slow down if the likely answer does any of these:
+Slow down if the likely answer or reviewed diff does any of these:
 
+- Adds code, config, wrappers, or rules where deleting dead weight or tightening an upstream contract would eliminate the need.
 - Adds a special case without removing a broader inconsistency.
 - Fixes one branch while similar branches still bypass the same rule.
 - Adds a fallback, default, catch, or null check without naming the broken assumption.
@@ -79,6 +81,7 @@ If the local framing is appropriate, keep the check internal or say so briefly, 
 ## Output Discipline
 
 - Be concise. This is a lens, not a plan.
+- Prefer subtraction over addition when both preserve the required behavior.
 - Do not force architecture work when a local fix is actually right.
 - Do not hide behind abstractions. The Lens Note must change, confirm, or constrain the next action.
 - If the local solution is appropriate, say why briefly and proceed.
